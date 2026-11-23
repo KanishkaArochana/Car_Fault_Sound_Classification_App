@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/gray_button.dart';
 import '../home/home_screen.dart';
+import 'login.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -80,12 +81,9 @@ class WelcomeScreen extends StatelessWidget {
                 text: 'Login / Register',
                 iconPath: null,
                 onPressed: () {
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Login and Register feature coming soon.'),
-                      behavior: SnackBarBehavior.floating,
-                      backgroundColor: Color(0xFF0F172A),
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const LoginScreen(),
                     ),
                   );
                 },
