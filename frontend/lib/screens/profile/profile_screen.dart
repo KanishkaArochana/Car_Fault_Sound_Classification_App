@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../services/auth_service.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/bottom_nav_bar.dart';
+import '../auth/welcome_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -10,33 +12,37 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final AuthService _authService = AuthService();
   bool _isLoggingOut = false;
-
-  // Placeholder mockup user details 
-  final String _displayName = 'Car Owner';
-  final String _email = 'example@gmail.com';
-  final String? _photoUrl = null;
 
   Future<void> _handleSignOut() async {
     setState(() => _isLoggingOut = true);
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) {
-      setState(() => _isLoggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Log out coming soon'),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Color(0xFF0F172A),
+    final navigator = Navigator.of(context);
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    try {
+      await _authService.signOut();
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+        (route) => false,
+      );
+    } catch (e) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text('Failed to sign out: ${e.toString()}'),
+          backgroundColor: Colors.redAccent,
         ),
       );
+    } finally {
+      if (mounted) setState(() => _isLoggingOut = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final displayName = _displayName;
-    final email = _email;
-    final photoUrl = _photoUrl;
+    final user = _authService.currentUser;
+    final displayName = user?.displayName ?? 'Car Owner';
+    final email = user?.email ?? 'No email associated';
+    final photoUrl = user?.photoURL;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),

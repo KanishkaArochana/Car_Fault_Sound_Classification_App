@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/auth_service.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/custom_text_field.dart';
 import '../home/home_screen.dart';
 import 'register_screen.dart';
-// Note: AuthService and FirebaseAuth imports will be re-enabled when backend Auth is integrated.
 
 
 class LoginScreen extends StatefulWidget {
@@ -31,28 +32,55 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      // Simulate login authentication delay before navigating to Home
-      await Future.delayed(const Duration(milliseconds: 600));
-      if (mounted) {
-        setState(() => _isLoading = false);
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-          (route) => false,
+      try {
+        await AuthService().signInWithEmailAndPassword(
+          _emailController.text.trim(),
+          _passwordController.text,
         );
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            (route) => false,
+          );
+        }
+      } on FirebaseAuthException catch (e) {
+        String errorMessage = 'An error occurred. Please try again.';
+        if (e.code == 'user-not-found') {
+          errorMessage = 'No user found for that email.';
+        } else if (e.code == 'wrong-password') {
+          errorMessage = 'Wrong password provided.';
+        } else if (e.code == 'invalid-credential') {
+          errorMessage = 'Invalid email or password.';
+        } else if (e.code == 'user-disabled') {
+          errorMessage = 'This user account has been disabled.';
+        } else if (e.code == 'invalid-email') {
+          errorMessage = 'The email address is badly formatted.';
+        }
+        _showErrorSnackBar(errorMessage);
+      } catch (e) {
+        _showErrorSnackBar('Login failed: ${e.toString()}');
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
       }
     }
   }
 
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
-    // Simulate Google Sign-In authentication delay before navigating to Home
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) {
-      setState(() => _isLoading = false);
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
-        (route) => false,
-      );
+    try {
+      final user = await AuthService().signInWithGoogle();
+      if (user != null && mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      _showErrorSnackBar(e.message ?? 'Google Sign-in failed.');
+    } catch (e) {
+      _showErrorSnackBar('Google Sign-in was canceled or failed.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
