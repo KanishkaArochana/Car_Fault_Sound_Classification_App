@@ -1,0 +1,37 @@
+[
+  {
+    "Number": "1990",
+    "Service": "Suwa Seriya Ambulance",
+    "description": "Free 24/7 pre-hospital care and ambulance dispatch service across Sri Lanka."
+  },
+  {
+    "Number": "110",
+    "Service": "Police Emergency",
+    "description": "Police emergency helpline for active crime response, safety, and security."
+  },
+  {
+    "Number": "119",
+    "Service": "Police Emergency Service",
+    "description": "National police emergency reporting hotline for immediate threat response."
+  },
+  {
+    "Number": "1969",
+    "Service": "Expressway Emergency",
+    "description": "Expressway emergency roadside recovery, towing, and accident management."
+  },
+  {
+    "Number": "011 269 1111",
+    "Service": "Accident Service (Colombo)",
+    "description": "National hospital accident service & trauma emergency unit (Colombo)."
+  },
+  {
+    "Number": "1912",
+    "Service": "Sri Lanka Tourism Hotline",
+    "description": "Tourist police and travel emergency hotline for visitors and tourism assistance."
+  },
+  {
+    "Number": "1955",
+    "Service": "Road Development Authority",
+    "description": "Road development and highway infrastructure hazard reporting hotline."
+  }
+]

@@ -9,6 +9,7 @@ import '../car_faults_detection_screen/history_screen.dart';
 import '../vehicle/add_vehicle_screen.dart';
 import '../OBD_code_lookup/obd_category_screen.dart';
 import '../dashbord_symbols/dashboard_symbols_screen.dart';
+import '../sos/sos_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -215,8 +216,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     assetPath: 'assets/icons/emergency.svg',
                     isSvg: true,
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Emergency Mode')),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SosScreen(),
+                        ),
                       );
                     },
                   ),
