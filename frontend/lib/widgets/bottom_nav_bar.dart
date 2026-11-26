@@ -3,6 +3,7 @@ import '../constants/app_colors.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/car_faults_detection_screen/history_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/sos/sos_screen.dart';
 import '../screens/placeholder_screen.dart';
 
 class BottomNavBar extends StatelessWidget {
@@ -28,7 +29,7 @@ class BottomNavBar extends StatelessWidget {
         targetScreen = const PlaceholderScreen(title: 'Garage', tabIndex: 2);
         break;
       case 3:
-        targetScreen = const PlaceholderScreen(title: 'Emergency', tabIndex: 3);
+        targetScreen = const SosScreen();
         break;
       case 4:
         targetScreen = const ProfileScreen();
