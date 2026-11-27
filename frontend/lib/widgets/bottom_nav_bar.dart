@@ -4,7 +4,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/car_faults_detection_screen/history_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/sos/sos_screen.dart';
-import '../screens/placeholder_screen.dart';
+import '../screens/maintenance/maintenance_screen.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -26,7 +26,7 @@ class BottomNavBar extends StatelessWidget {
         targetScreen = const HistoryScreen();
         break;
       case 2:
-        targetScreen = const PlaceholderScreen(title: 'Garage', tabIndex: 2);
+        targetScreen = const MaintenanceScreen();
         break;
       case 3:
         targetScreen = const SosScreen();
@@ -90,9 +90,9 @@ class BottomNavBar extends StatelessWidget {
             label: 'History',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.directions_car_rounded, size: 24),
-            activeIcon: Icon(Icons.directions_car_rounded, size: 24),
-            label: 'Garage',
+            icon: Icon(Icons.build_circle_outlined, size: 24),
+            activeIcon: Icon(Icons.build_circle_rounded, size: 24),
+            label: 'Maintenance',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications_active_rounded, size: 24),
