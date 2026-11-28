@@ -7,6 +7,7 @@ import '../../widgets/primary_button.dart';
 import '../car_faults_detection_screen/recording_screen.dart';
 import '../car_faults_detection_screen/history_screen.dart';
 import '../vehicle/add_vehicle_screen.dart';
+import '../vehicle/my_vehicles.dart';
 import '../OBD_code_lookup/obd_category_screen.dart';
 import '../dashbord_symbols/dashboard_symbols_screen.dart';
 import '../sos/sos_screen.dart';
@@ -134,8 +135,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   right: 20,
                   child: MyCarCard(
                     onManagePressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Manage Vehicles')),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MyVehiclesScreen(),
+                        ),
                       );
                     },
                   ),
