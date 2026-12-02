@@ -12,6 +12,8 @@ import '../OBD_code_lookup/obd_category_screen.dart';
 import '../dashbord_symbols/dashboard_symbols_screen.dart';
 import '../sos/sos_screen.dart';
 import '../map/garage_list_screen.dart';
+import '../notification/notification_screen.dart';
+import '../notification/notification_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -101,26 +103,67 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ],
                               ),
-                              // Notification Bell Icon with Badge background
-                              InkWell(
-                                onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Notifications')),
+                              // Notification Bell Icon with live Unread Badge
+                              ListenableBuilder(
+                                listenable: NotificationService(),
+                                builder: (context, _) {
+                                  final unreadCount = NotificationService().unreadCount;
+                                  return InkWell(
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => const NotificationScreen(),
+                                        ),
+                                      );
+                                    },
+                                    borderRadius: BorderRadius.circular(12.0),
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(10.0),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white24,
+                                            borderRadius: BorderRadius.circular(12.0),
+                                          ),
+                                          child: const Icon(
+                                            Icons.notifications_none_rounded,
+                                            color: Colors.white,
+                                            size: 24,
+                                          ),
+                                        ),
+                                        if (unreadCount > 0)
+                                          Positioned(
+                                            right: -4,
+                                            top: -4,
+                                            child: Container(
+                                              width: 20,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                color: AppColors.faultRed,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: AppColors.primaryBlue,
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  unreadCount > 9 ? '9+' : '$unreadCount',
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   );
                                 },
-                                borderRadius: BorderRadius.circular(12.0),
-                                child: Container(
-                                  padding: const EdgeInsets.all(10.0),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white24,
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  child: const Icon(
-                                    Icons.notifications_none_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                ),
                               ),
                             ],
                           ),
