@@ -8,6 +8,7 @@ import '../../widgets/primary_button.dart';
 import '../../widgets/alert_dialogs.dart';
 import '../../services/audio_recording_service.dart';
 import 'processing_screen.dart';
+import '../upload_fault_sound/upload_fault_sound_screen.dart';
 
 class RecordingScreen extends StatefulWidget {
   const RecordingScreen({super.key});
@@ -239,12 +240,49 @@ class _RecordingScreenState extends State<RecordingScreen> {
               const Spacer(),
 
               // Dynamic Action Button: "Start Recording" -> "Stop Recording"
-              if (!_isRecording)
+              if (!_isRecording) ...[
                 PrimaryButton(
                   text: RecordingStrings.startRecording,
                   onPressed: _onStartRecordingPressed,
-                )
-              else
+                ),
+                const SizedBox(height: 12.0),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52.0,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const UploadFaultSoundScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.upload_file_rounded,
+                      color: AppColors.primaryBlue,
+                      size: 20,
+                    ),
+                    label: const Text(
+                      'Upload Audio File',
+                      style: TextStyle(
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryBlue,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(
+                        color: AppColors.primaryBlue,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                    ),
+                  ),
+                ),
+              ] else
                 SizedBox(
                   width: double.infinity,
                   height: 56.0,
