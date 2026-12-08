@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/my_car_card.dart';
@@ -8,6 +10,7 @@ import '../car_faults_detection_screen/recording_screen.dart';
 import '../car_faults_detection_screen/history_screen.dart';
 import '../vehicle/add_vehicle_screen.dart';
 import '../vehicle/my_vehicles.dart';
+import '../vehicle/vehicle_service.dart';
 import '../OBD_code_lookup/obd_category_screen.dart';
 import '../dashbord_symbols/dashboard_symbols_screen.dart';
 import '../sos/sos_screen.dart';
@@ -81,27 +84,38 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text(
-                                    'Hello, John 👋',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 22.0,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4.0),
-                                  Text(
-                                    'Good to see you!',
-                                    style: TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 14.0,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
+                              StreamBuilder<User?>(
+                                stream: FirebaseAuth.instance.userChanges(),
+                                builder: (context, snapshot) {
+                                  final user = snapshot.data ?? FirebaseAuth.instance.currentUser;
+                                  final displayName = (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
+                                      ? user.displayName!.trim().split(' ').first
+                                      : (user?.email != null && user!.email!.contains('@')
+                                          ? user.email!.split('@').first
+                                          : 'Driver');
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Hello, $displayName 👋',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22.0,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4.0),
+                                      const Text(
+                                        'Good to see you!',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 14.0,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                               // Notification Bell Icon with live Unread Badge
                               ListenableBuilder(
@@ -177,13 +191,33 @@ class _HomeScreenState extends State<HomeScreen> {
                   bottom: -60,
                   left: 20,
                   right: 20,
-                  child: MyCarCard(
-                    onManagePressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const MyVehiclesScreen(),
-                        ),
+                  child: ListenableBuilder(
+                    listenable: VehicleService(),
+                    builder: (context, _) {
+                      final vehicles = VehicleService().vehicles;
+                      final primaryVehicle = vehicles.isNotEmpty ? vehicles.first : null;
+                      final carName = primaryVehicle != null
+                          ? '${primaryVehicle['make'] ?? ''} ${primaryVehicle['model'] ?? ''} ${primaryVehicle['year'] ?? ''}'.trim()
+                          : 'No Vehicle Added';
+                      final plateNumber = primaryVehicle != null
+                          ? (primaryVehicle['plate_number'] ?? '').toString()
+                          : 'Tap Manage to add';
+                      final imageUrl = primaryVehicle != null
+                          ? (primaryVehicle['image_url'] ?? '').toString()
+                          : '';
+
+                      return MyCarCard(
+                        carName: carName,
+                        plateNumber: plateNumber,
+                        imageUrl: imageUrl,
+                        onManagePressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const MyVehiclesScreen(),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
@@ -287,11 +321,27 @@ class _HomeScreenState extends State<HomeScreen> {
               child: PrimaryButton(
                 text: 'Add New Vehicle',
                 iconPath: 'assets/icons/plus.svg',
-                onPressed: () {
-                  Navigator.push(
+                onPressed: () async {
+                  final result = await Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const AddVehicleScreen()),
                   );
+                  if (result != null && result is Map<String, dynamic>) {
+                    final make = result['make'] ?? '';
+                    final model = result['model'] ?? '';
+                    final yearStr = result['year'] ?? '';
+                    final year = int.tryParse(yearStr.toString()) ?? 2020;
+                    final plate = result['plate'] ?? '';
+                    final image = result['image'] as File?;
+
+                    VehicleService().addVehicle(
+                      make: make,
+                      model: model,
+                      year: year,
+                      plateNumber: plate,
+                      imageUrl: image != null ? image.path : '',
+                    );
+                  }
                 },
               ),
             ),
